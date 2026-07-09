@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제19회 강원학교스포츠클럽축제 입상학교 입력</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="brand-bar">
+  <img src="{{ url_for('static', filename='gangwon_logo.png') }}" alt="강원특별자치도교육청 로고">
+  <div class="brand-text">
+    <div class="org-name">강원특별자치도교육청</div>
+    <div class="dept-name">문화체육특수교육과</div>
+    <div class="slogan">모두가 빛나는 교육</div>
+  </div>
+</div>
+<div class="container">
+  <header class="page-header">
+    <h1>제19회 강원학교스포츠클럽축제</h1>
+    <p>종목별 입상학교 입력</p>
+  </header>
+
+  <div class="card">
+    <form id="entry-form">
+      <div class="field">
+        <label for="sport">종목</label>
+        <select id="sport" required>
+          <option value="" disabled selected>종목을 선택하세요</option>
+          {% for s in sports %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="division">구분(부)</label>
+        <select id="division" required>
+          <option value="" disabled selected>구분(부)을 선택하세요</option>
+          {% for d in divisions %}
+          <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="rank">순위</label>
+        <select id="rank" required>
+          <option value="" disabled selected>순위를 선택하세요</option>
+          {% for r in ranks %}
+          <option value="{{ r }}">{{ '공동 3위 ①' if r == '3위-①' else ('공동 3위 ②' if r == '3위-②' else r) }}</option>
+          {% endfor %}
+        </select>
+        <p class="note">3위는 공동 수상이 가능합니다. 공동 3위인 경우 ①, ② 두 학교를 각각 입력해주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="school_name">입상 학교명</label>
+        <input type="text" id="school_name" autocomplete="off" placeholder="예: 강원초등학교" required>
+        <div id="school-hint" class="hint"></div>
+        <p class="note">학교의 정식 명칭(풀네임)으로 입력해주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="submitted_by">입력자(선택)</label>
+        <input type="text" id="submitted_by" autocomplete="off" placeholder="예: OOO 종목 담당자">
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" id="submit-btn">입상학교 입력</button>
+      </div>
+
+      <div id="result-msg" class="msg"></div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

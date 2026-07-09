@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 - 입상학교 현황</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="brand-bar">
+  <img src="{{ url_for('static', filename='gangwon_logo.png') }}" alt="강원특별자치도교육청 로고">
+  <div class="brand-text">
+    <div class="org-name">강원특별자치도교육청</div>
+    <div class="dept-name">문화체육특수교육과</div>
+    <div class="slogan">모두가 빛나는 교육</div>
+  </div>
+</div>
+<div class="admin-container">
+  <header class="page-header">
+    <h1>제19회 강원학교스포츠클럽축제</h1>
+    <p>종목별 입상학교 현황 (관리자)</p>
+  </header>
+
+  <div class="toolbar">
+    <div>
+      {% if pending|length == 0 %}
+      <span class="status-pill ok">✅ 엑셀 파일 동기화 완료</span>
+      {% else %}
+      <span class="status-pill warn">⚠ 동기화 대기 {{ pending|length }}건</span>
+      {% endif %}
+      <span class="note">파일: {{ status.path }}{% if status.modified_at %} · 최종 수정: {{ status.modified_at }}{% endif %}</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      {% if pending|length > 0 %}
+      <button id="sync-btn" class="secondary">지금 엑셀에 동기화</button>
+      {% endif %}
+      <a class="btn" href="{{ url_for('admin_download') }}">엑셀 다운로드</a>
+      <a class="logout" href="{{ url_for('admin_logout') }}">로그아웃</a>
+    </div>
+  </div>
+
+  {% if pending|length > 0 %}
+  <div class="card">
+    <strong>⚠ 엑셀 파일이 열려있거나 접근할 수 없어 아직 반영되지 못한 입력이 있습니다.</strong>
+    <p class="note">엑셀 파일을 닫은 후 "지금 엑셀에 동기화" 버튼을 눌러주세요. 아래 목록은 이미 입력이 접수된 내용이며 데이터 유실은 없습니다.</p>
+    <ul>
+      {% for p in pending %}
+      <li>{{ p.sport }} / {{ p.division }} / {{ p.rank }} → {{ p.school_name }} ({{ p.submitted_at }})</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="filter-bar">
+      <input type="text" id="filter-sport" placeholder="종목 검색">
+      <select id="filter-division">
+        <option value="">전체 구분(부)</option>
+        <option>여초부</option>
+        <option>남초부</option>
+        <option>여중부</option>
+        <option>남중부</option>
+        <option>여고부</option>
+        <option>남고부</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table" id="data-table">
+        <thead>
+          <tr>
+            <th>번호</th>
+            <th>종목</th>
+            <th>구분(부)</th>
+            {% for r in ranks %}
+            <th>{{ '공동3위①' if r == '3위-①' else ('공동3위②' if r == '3위-②' else r) }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in table %}
+          <tr data-sport="{{ row.sport }}" data-division="{{ row.division }}">
+            <td>{{ row.no }}</td>
+            <td class="sport-cell">{{ row.sport }}</td>
+            <td>{{ row.division }}</td>
+            {% for r in ranks %}
+            <td class="{{ 'filled' if row[r] else 'empty' }}">{{ row[r] if row[r] else '—' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
